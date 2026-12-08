@@ -34,6 +34,13 @@ public class MealPlan {
         }
         return total;
     }
+    public double getCalories() {
+        double total = 0;
+        for (Meal meal : meals) {
+            total += meal.getCalories();
+        }
+        return total;
+    }
 
     public LocalDate getDate() { return date; }
     public ArrayList<Meal> getMeals() { return meals; }

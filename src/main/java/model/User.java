@@ -6,7 +6,6 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.TreeMap;
 
-// The user, their goal, and everything they record (composition: the records belong to the user).
 public class User {
 
     public enum Gender { MALE, FEMALE }
@@ -32,7 +31,6 @@ public class User {
         update(name, age, gender, height, weight, activity, goal);
     }
 
-    // checks every value, then saves it (also used for "Edit profile")
     public void update(String name, int age, Gender gender, double height, double weight,
                        ActivityLevel activity, Goal goal) {
         if (name == null || name.trim().isEmpty() || name.contains(",")) {
@@ -54,7 +52,6 @@ public class User {
         this.goal = goal;
     }
 
-    // records a weigh-in (one per day) and makes it the current weight
     public void addWeight(LocalDate date, double weight) {
         checkWeight(weight);
         weightHistory.put(date, weight);
@@ -70,7 +67,6 @@ public class User {
     public void addWorkout(Exercise exercise) { workouts.add(exercise); }
     public void addCheckIn(CheckIn checkIn) { checkIns.add(checkIn); }
 
-    // returns the food eaten on a day, and creates an empty one if there is none yet
     public Meal getFoodLog(LocalDate date) {
         for (int i = 0; i < FoodLogDates.size(); i++) {
             if (FoodLogDates.get(i).equals(date)) {
