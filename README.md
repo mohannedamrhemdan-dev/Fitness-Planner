@@ -1,6 +1,6 @@
 # Fitness & Nutrition Planner
 
-A Java 21 console application that helps users manage their nutrition, workouts, body weight and
+A Java 21 console application (CS3 Object-Oriented Programming project, Dr Shady Zahran, Fall 2026) that helps users manage their nutrition, workouts, body weight and
 recovery, using a database of Egyptian foods.
 
 ## How to build and run
@@ -25,6 +25,10 @@ Run it from the project folder, so it can find the `data` folder.
 | 13-14 | Record weight and see weekly progress and whether you are on track for your goal |
 | 15 | Recovery & Exhaustion Score with a Train Hard / Train Light / Rest recommendation |
 
+## Documentation
+- `CLASS_GUIDE.md` — every class, its fields and methods, and how they work together
+- `docs/uml/` — UML diagrams (use case, class diagram in two parts, two sequence diagrams, activity diagram) as PNG pictures and Mermaid source files (`.mmd`), explained in `docs/uml/DIAGRAMS.md`
+
 ## Packages
 | Package | Classes | Responsibility |
 |---|---|---|
@@ -40,11 +44,12 @@ Run it from the project folder, so it can find the `data` folder.
 | Encapsulation | All fields are private; values are checked in constructors and `User.update()` |
 | Inheritance | `CardioExercise` and `StrengthExercise` extend `Exercise` |
 | Polymorphism | `getMet()`, `getLoadPerMinute()`, `getType()`, `getDetails()` are overridden; `RecoveryService`, `ProgressService` and `Main.workoutHistory()` call them through `Exercise` references |
-| Abstraction | `Exercise` is an abstract class |
+| Abstraction | `Exercise` is an abstract class with five abstract methods (`getType`, `getMet`, `getLoadPerMinute`, `getDetails`, `getSaveData`) |
 | Composition | `MealPlan` → `Meal` → `MealItem`; `User` owns its workouts, weight history, check-ins and food log |
 | Aggregation | `MealItem` refers to a `Food` that lives in the `FoodDatabase` and is shared by many meals |
-| Collections | `ArrayList` (lists of records), `HashMap` (foods by name, food log by date), `TreeMap` (weight history sorted by date), `HashSet` (training days in `ProgressService`) |
-| Exceptions | `InvalidInputException`, `FoodNotFoundException`; try/catch in the menu and when reading files; try-with-resources in `FileRepository` |
+| Collections | `ArrayList` (foods, workouts, check-ins, meals, meal items, the food log dates and meals), `TreeMap` (weight history kept sorted by date) |
+| Exceptions | `InvalidInputException` (extends `RuntimeException`) and `FoodNotFoundException` (extends `InvalidInputException`); try/catch in the menu and when reading files; try-with-resources in `FileRepository` |
+| Design pattern | Factory method: the static `Exercise.create(...)` returns a `CardioExercise` or `StrengthExercise` as an `Exercise` reference |
 | File handling | Profile, foods, meal plan, food log, workouts, weights and check-ins are saved in `data/*.csv` |
 
 ## Calculations
@@ -73,7 +78,6 @@ This is a simplified fitness-planning feature, not a medical assessment.
   meal plans, polymorphism, recovery score, progress, input validation, and saving/loading.
 - **Practical test cases** (run by hand in the app):
 
-## Practical test cases
 | # | Test | Expected result |
 |---|---|---|
 | 1 | Register: male, 20, 178 cm, 72 kg, moderate, lose weight | Target 2193 kcal, protein 144 g |
@@ -89,3 +93,9 @@ This is a simplified fitness-planning feature, not a medical assessment.
 | 11 | Weights on two different days: 72 kg, then 71.4 kg, goal lose weight | Change −0.6 kg, "on track" (a second weigh-in on the same day replaces the first) |
 | 12 | Close and reopen the app | All data is loaded again |
 | 13 | Add a broken line to workouts.csv | Line skipped with a message, no crash |
+
+## Team
+| Member | Main contributions |
+|---|---|
+| Mohanned Amr Hemdan | Project setup, Egyptian food data, `FoodDatabase`, console menu (`Main`), unit tests, documentation |
+| Mohsen Wael | `FoodDatabase` with `ArrayList`, model classes, `FileRepository`, the service classes (nutrition, meal plan, recovery, progress) |

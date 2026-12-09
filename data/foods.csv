@@ -2,7 +2,7 @@ name,category,calories,protein,carbs,fat
 Chicken breast,PROTEIN,165,31,0,3.6
 Boiled eggs,PROTEIN,155,13,1.1,11
 Canned tuna,PROTEIN,116,26,0,1
-Greek yogurt,PROTEIn,59,10,3.6,0.4
+Greek yogurt,PROTEIN,59,10,3.6,0.4
 Areesh cheese,PROTEIN,98,11,3,4.3
 Ful medames,PROTEIN,110,7,15,3
 Lentil soup,PROTEIN,90,5,13,2
@@ -11,11 +11,11 @@ Grilled bolti fish,PROTEIN,128,26,0,2.7
 Koshari,CARB,160,5,27,3.5
 Ta'ameya,CARB,330,13,32,17
 Baladi bread,CARB,275,9,55,1.5
-White rice,CAB,130,2.7,28,0.3
+White rice,CARB,130,2.7,28,0.3
 Pasta,CARB,158,5.8,31,0.9
 Oats,CARB,389,17,66,7
 Sweet potato,CARB,90,2,21,0.1
-Dates,FRUIT_VE,282,2.5,75,0.4
+Dates,FRUIT_VEG,282,2.5,75,0.4
 Banana,FRUIT_VEG,89,1.1,23,0.3
 Orange,FRUIT_VEG,47,0.9,12,0.1
 Apple,FRUIT_VEG,52,0.3,14,0.2

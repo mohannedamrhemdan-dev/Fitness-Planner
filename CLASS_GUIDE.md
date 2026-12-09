@@ -22,8 +22,9 @@ Flow of one action, e.g. "Recovery check-in":
 
 ## Package `exception`
 
-### InvalidInputException  (extends `Exception`)
-Our own checked exception, thrown whenever a value breaks a rule (age 10, weight -5, wrong meal number...).
+### InvalidInputException  (extends `RuntimeException`)
+Our own unchecked exception, thrown whenever a value breaks a rule (age 10, weight -5, wrong meal number...).
+Because it is unchecked, methods do not have to declare it, but `Main` still catches it so the program never crashes.
 - `InvalidInputException(String message)` – the message is shown to the user.
 
 ### FoodNotFoundException  (extends `InvalidInputException`)
@@ -38,11 +39,14 @@ Thrown when a food name is not in the database.
 The person using the app, their goal, and everything they record.
 
 **Nested enums**
-| Enum | Values | Extra data |
-|---|---|---|
-| `Gender` | MALE, FEMALE | – |
-| `ActivityLevel` | SEDENTARY, LIGHT, MODERATE, ACTIVE | `multiplier` 1.2 / 1.375 / 1.55 / 1.725 |
-| `Goal` | LOSE_WEIGHT, MAINTAIN, GAIN_MUSCLE | `calorieChange` -500 / 0 / +300, `proteinPerKg` 2.0 / 1.6 / 1.8 |
+| Enum | Values |
+|---|---|
+| `Gender` | MALE, FEMALE |
+| `ActivityLevel` | SEDENTARY, LIGHT, MODERATE, ACTIVE |
+| `Goal` | LOSE_WEIGHT, MAINTAIN, GAIN_MUSCLE |
+
+The numbers that belong to each value (activity multiplier, calorie change, protein per kg) are chosen in
+`NutritionService` with simple `if` statements.
 
 **Fields (all private)**
 | Field | Type | Meaning |
@@ -51,7 +55,8 @@ The person using the app, their goal, and everything they record.
 | workouts | `ArrayList<Exercise>` | workout history |
 | weightHistory | `TreeMap<LocalDate, Double>` | weight by date, kept sorted by date |
 | checkIns | `ArrayList<CheckIn>` | recovery check-ins |
-| foodLog | `HashMap<LocalDate, Meal>` | what the user ate, one `Meal` per day |
+| FoodLogDates | `ArrayList<LocalDate>` | the days on which the user logged food |
+| FoodLogMeals | `ArrayList<Meal>` | what the user ate; the meal at index i belongs to the date at index i of `FoodLogDates` |
 | mealPlan | `MealPlan` | the current meal plan |
 
 **Methods**
@@ -61,7 +66,7 @@ The person using the app, their goal, and everything they record.
 | `update(...)` | checks every value (throws `InvalidInputException`) and saves it — used for "Edit profile" |
 | `addWeight(date, weight)` | checks the weight (30-250 kg), saves it for that date (one per day) and makes the latest one the current weight |
 | `addWorkout(exercise)`, `addCheckIn(checkIn)` | add to the lists |
-| `getFoodLog(date)` | returns that day's eaten foods; creates an empty `Meal` if there is none |
+| `getFoodLog(date)` | loops over `FoodLogDates`; if the date is found it returns the `Meal` at the same index, otherwise it adds the date and a new empty `Meal` to the two lists and returns it |
 | getters, `getMealPlan()`, `setMealPlan()` | controlled access to the fields |
 | `toString()` | one-line description of the profile |
 
@@ -69,7 +74,7 @@ The person using the app, their goal, and everything they record.
 One food in the database. Values are **per 100 g**.
 - Nested enum `Category`: PROTEIN, CARB, FRUIT_VEG (used by the meal planner).
 - Fields: `name, category, calories, protein, carbs, fat`.
-- Constructor checks: name not empty / no commas, no negative values.
+- Constructor checks: name not empty / no commas, calories above 0, no negative protein, carbs or fat.
 - Getters and `toString()`.
 
 ### MealItem
@@ -91,6 +96,7 @@ A meal made of meal items (composition). Also used for the daily food log.
 One day's plan made of meals (composition).
 - Fields: `date`, `meals` (`ArrayList<Meal>`).
 - `addMeal(meal)`, `getMeal(index)` (throws if it does not exist).
+- `getCalories()` – adds the calories of all meals (used by the meal plan test).
 - `getDayTotal()` – puts the items of all meals into one `Meal`, so the day totals reuse `Meal`'s
   `getCalories()`, `getProtein()`, `getCarbs()`, `getFat()` and `totalsText()` instead of repeating them.
 
@@ -104,49 +110,54 @@ Parent of all exercise types. Holds what every exercise has.
   | `getMet()` | energy factor used for calories burned |
   | `getLoadPerMinute()` | how tiring one minute is (used by the recovery score) |
   | `getDetails()` | the child's own fields as text |
+  | `getSaveData()` | the child's own fields as CSV text for `workouts.csv` |
 - **Normal methods** (shared by all children):
   - `getCaloriesBurned(weightKg)` = MET × weight × minutes / 60
   - `getTrainingLoad()` = minutes × load per minute
   - `toString()` – calls `getType()` and `getDetails()`, so it prints the right text for each child.
+  - `create(type, name, minutes, intensity, date, distanceKm, sets, reps, weightKg)` (static, **factory method**) –
+    returns a `CardioExercise` for "CARDIO" or a `StrengthExercise` for "STRENGTH" as an `Exercise` reference, and throws
+    `InvalidInputException` for any other type. `Main` and `FileRepository` use it so they do not need to know which child to create.
 
 ### CardioExercise  (extends `Exercise`)
 Running, cycling, walking...
 - Extra field: `distanceKm`.
 - `getMet()` → 4 / 7 / 10, `getLoadPerMinute()` → 0.5 / 0.8 / 1.2 (by intensity).
-- `getDetails()` → "5.0 km".
+- `getDetails()` → "5.0 km"; `getSaveData()` → "5.0,0,0,0".
 
 ### StrengthExercise  (extends `Exercise`)
 Weight training.
 - Extra fields: `sets`, `reps`, `weightKg` (0 = body weight).
 - `getMet()` → 3.5 / 5 / 6, `getLoadPerMinute()` → 0.7 / 1.0 / 1.3.
-- `getDetails()` → "4 x 10 reps with 60.0 kg".
+- `getDetails()` → "4 x 10 reps with 60.0 kg"; `getSaveData()` → "0,4,10,60.0".
 
 ### CheckIn
 How the user feels on a day (input for the recovery score).
-- Fields: `date`, `sleepHours` (0-16), `soreness` (1-5), `energy` (1-5). Getters only.
+- Fields: `date`, `sleepHours` (0-16), `soreness` (1-5), `energy` (1-5).
+- Getters only: `getDate()`, `getsleepHours()`, `getSoreness()`, `getEnergy()`.
 
 ---
 
 ## Package `service`
 
 ### FoodDatabase
-Holds all foods in a `HashMap<String, Food>` (key = food name in lower case, for fast lookup).
+Holds all foods in an `ArrayList<Food>`. Searching loops over the list and compares names without caring about upper/lower case.
 | Method | What it does |
 |---|---|
-| `addFood(food)` | adds a food; throws if the name already exists |
+| `addFood(food)` | adds a food; throws if it is null or if the name already exists |
 | `findFood(name)` | returns the food or throws `FoodNotFoundException` |
 | `search(keyword)` | all foods whose name contains the keyword |
 | `getByCategory(category)` | all PROTEIN, CARB or FRUIT_VEG foods |
-| `getAllFoods()` | every food as a list |
+| `getAllFoods()` | a copy of the list, so other classes cannot change the database directly |
 
 ### NutritionService
 Calorie and macro calculations.
 | Method | Formula |
 |---|---|
 | `getBmr(user)` | 10 × weight + 6.25 × height − 5 × age, +5 male / −161 female |
-| `getTdee(user)` | BMR × activity multiplier |
-| `getTargetCalories(user)` | TDEE + goal change, never below 1500 (male) / 1200 (female) |
-| `getTargetProtein(user)` | protein per kg (from Goal) × weight |
+| `getTdee(user)` | BMR × activity multiplier (1.2 sedentary, 1.375 light, 1.55 moderate, 1.725 active) |
+| `getTargetCalories(user)` | TDEE − 500 (lose weight), + 0 (maintain), + 300 (gain muscle); never below 1500 (male) / 1200 (female) |
+| `getTargetProtein(user)` | 2.0 (lose) / 1.6 (maintain) / 1.8 (gain) g per kg × weight |
 | `getTargetFat(user)` | 25 % of calories ÷ 9 |
 | `getTargetCarbs(user)` | remaining calories ÷ 4 |
 | `compareWithTargets(user, eaten)` | text report: eaten / target and how much is left or over |
@@ -172,8 +183,8 @@ The Recovery & Exhaustion Score.
 Weekly progress.
 | Method | What it does |
 |---|---|
-| `weeklyReport(user, today)` | training days (counted with a `HashSet`), minutes, calories burned, average sleep, weight comparison |
-| `compareWeights(user, weekStart)` (private) | uses the TreeMap: `lastKey()` = latest record, `lowerKey()` = the record before it, `ceilingKey(weekStart)` = first record this week |
+| `weeklyReport(user, today)` | training days of the last 7 days (an `ArrayList<LocalDate>`; a date is added only if it is not already in the list), workout minutes, calories burned, average sleep, weight comparison |
+| `compareWeights(user, weekStart)` (private) | loops over the TreeMap keys, which are already sorted by date, to find the latest record, the record before it, and the first record of this week |
 | `goalStatus(goal, weeklyChange)` | "on track" if losing for LOSE_WEIGHT, gaining for GAIN_MUSCLE, within ±0.5 kg for MAINTAIN |
 
 ---
@@ -208,8 +219,8 @@ The console menu (options 0-15). It only reads input, calls the services, and pr
 
 ## Tests: `src/test/java/tests/FitnessPlannerTest.java`
 One test class with 17 JUnit tests. `setUp()` (marked `@BeforeEach`) runs before every test and creates a
-fresh user and a small food database. Each `@Test` method checks one rule with `assertEquals` or
-`assertThrows`:
+fresh user and a small food database. Each `@Test` method checks one rule with `assertEquals` and `assertTrue`;
+the exception tests use try/catch (with `fail()` or a counter of caught errors):
 | Tests | What they check |
 |---|---|
 | `bmrUsesMifflinFormula`, `goalChangesTargetCalories`, `caloriesNeverBelowSafeMinimum`, `macrosAddUpToTargetCalories` | NutritionService formulas |
@@ -218,7 +229,7 @@ fresh user and a small food database. Each `@Test` method checks one rule with `
 | `perfectDayMeansTrainHard`, `badDayMeansRest`, `recentHardTrainingLowersScore`, `recommendationLimits` | the recovery score rules |
 | `goalStatusDependsOnGoal`, `weeklyReportComparesWeights` | progress toward the goal and the weekly weight comparison |
 | `wrongValuesThrowExceptions` | input validation throws InvalidInputException |
-| `dataSurvivesSaveAndLoad` | FileRepository saves and loads correctly (uses a temporary folder) |
+| `dataSurvivesSaveAndLoad` | FileRepository saves and loads correctly (uses the folder `target/test-data`) |
 
 ## Relationships (for the class diagram)
 | From | To | Type |
@@ -230,4 +241,6 @@ fresh user and a small food database. Each `@Test` method checks one rule with `
 | MealItem | Food | aggregation (the food is shared and lives in FoodDatabase) |
 | FoodDatabase | Food | aggregation |
 | FoodNotFoundException | InvalidInputException | inheritance |
+| InvalidInputException | RuntimeException | inheritance |
+| Exercise | CardioExercise, StrengthExercise | dependency ("creates", factory method) |
 | Main | services, FileRepository, User | association (uses) |

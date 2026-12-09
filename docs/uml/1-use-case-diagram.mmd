@@ -1,0 +1,44 @@
+---
+title: Use Case Diagram - Fitness & Nutrition Planner
+---
+flowchart LR
+    U(("«actor»<br/>User"))
+    subgraph SYS["Fitness & Nutrition Planner (system boundary)"]
+        direction TB
+        UC1(["Register / edit profile"])
+        UC2(["View daily calorie and macro targets"])
+        UC3(["Search foods"])
+        UC4(["Add food to database"])
+        UC5(["Generate daily meal plan"])
+        UC6(["View meal plan"])
+        UC7(["Replace food in meal plan"])
+        UC8(["Log food eaten"])
+        UC9(["Compare intake with targets"])
+        UC10(["Record workout"])
+        UC11(["View workout history"])
+        UC12(["Record weight"])
+        UC13(["View weekly progress"])
+        UC14(["Recovery check-in"])
+        INC1(["Calculate calorie targets"])
+        INC2(["Calculate recovery score and recommendation"])
+    end
+    U --- UC1
+    U --- UC2
+    U --- UC3
+    U --- UC4
+    U --- UC5
+    U --- UC6
+    U --- UC7
+    U --- UC8
+    U --- UC9
+    U --- UC10
+    U --- UC11
+    U --- UC12
+    U --- UC13
+    U --- UC14
+    UC2 -. «include» .-> INC1
+    UC5 -. «include» .-> INC1
+    UC9 -. «include» .-> INC1
+    UC7 -. «include» .-> UC3
+    UC8 -. «include» .-> UC3
+    UC14 -. «include» .-> INC2

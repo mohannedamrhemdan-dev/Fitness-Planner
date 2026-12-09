@@ -11,6 +11,7 @@ import model.MealItem;
 import model.MealPlan;
 import model.StrengthExercise;
 import model.User;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import repository.FileRepository;
 import service.FoodDatabase;
@@ -37,6 +38,7 @@ class FitnessPlannerTest {
 
     // runs before every test: a fresh user and a small food database
 
+    @BeforeEach
     void setUp() {
         user = new User("Ali", 25, User.Gender.MALE, 180, 75, User.ActivityLevel.MODERATE, User.Goal.MAINTAIN);
         foods = new FoodDatabase();
