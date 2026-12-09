@@ -1,15 +1,53 @@
 package service;
 
-// Recovery & Exhaustion Score (0-100). Calculation rules:
-//   Sleep            up to 40 points: 8 hours or more = 40, each hour less = 5 points less
-//   Soreness         up to 25 points: 1 (no pain) = 25 ... 5 (very sore) = 0
-//   Energy           up to 20 points: 5 (great) = 20 ... 1 (exhausted) = 0
-//   Recent training  up to 15 points: training load of the last 3 days.
-//                    Load = minutes x load per minute (depends on exercise type and intensity).
-//                    Load 0 = 15 points, load 180 or more = 0 points.
-// Recommendation: 75-100 = Train Hard, 50-74 = Train Light, 0-49 = Rest.
+import model.CheckIn;
+import model.Exercise;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+
 public class RecoveryService {
 
-    // TODO: write this class. See CLASS_GUIDE.md for its fields and methods.
+    public static final double MAX_LOAD = 180;
 
+    public int calculateScore(CheckIn checkIn, ArrayList<Exercise> workouts) {
+        double sleepPoints = Math.min(checkIn.getsleepHours(), 8) * 5;
+        double sorenessPoints = (5 - checkIn.getSoreness()) * 6.25;
+        double energyPoints = (checkIn.getEnergy() - 1) * 5;
+        double load = Math.min(getRecentLoad(workouts, checkIn.getDate()), MAX_LOAD);
+        double trainingPoints = (1 - load / MAX_LOAD) * 15;
+        return (int) Math.round(sleepPoints + sorenessPoints + energyPoints + trainingPoints);
+    }
+
+    public double getRecentLoad(ArrayList<Exercise> workouts, LocalDate today) {
+        double total = 0;
+        for (Exercise exercise : workouts) {
+            LocalDate date = exercise.getDate();
+            if (date.isBefore(today) && !date.isBefore(today.minusDays(3))) {
+                total += exercise.getTrainingLoad();
+            }
+        }
+        return total;
+    }
+
+    public String getRecommendation(int score) {
+        if (score >= 75) {
+            return "TRAIN HARD";
+        } else if (score >= 50) {
+            return "TRAIN LIGHT";
+        }
+        return "REST";
+    }
+
+    public ArrayList<String> getReasons(CheckIn checkIn, ArrayList<Exercise> workouts) {
+        ArrayList<String> reasons = new ArrayList<>();
+        if (checkIn.getsleepHours() < 6) reasons.add("You slept less than 6 hours.");
+        if (checkIn.getSoreness() >= 4) reasons.add("Your muscles are very sore.");
+        if (checkIn.getEnergy() <= 2) reasons.add("Your energy is low.");
+        if (getRecentLoad(workouts, checkIn.getDate()) >= MAX_LOAD * 0.7) {
+            reasons.add("You trained hard in the last 3 days.");
+        }
+        if (reasons.isEmpty()) reasons.add("No warning signs.");
+        return reasons;
+    }
 }

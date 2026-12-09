@@ -5,14 +5,15 @@ import exception.InvalidInputException;
 import java.time.LocalDate;
 
 public abstract class Exercise {
-    private String name;
-    private int minutes;
-    private int intensity;
-    private LocalDate date;
 
-    public Exercise(String name, int minutes, int intensity, LocalDate date) throws InvalidInputException {
+    private final String name;
+    private final int minutes;
+    private final int intensity;
+    private final LocalDate date;
+
+    public Exercise(String name, int minutes, int intensity, LocalDate date) {
         if (name == null || name.trim().isEmpty() || name.contains(",")) {
-            throw new InvalidInputException("Exercise name canot be empty or contain commas.");
+            throw new InvalidInputException("Exercise name cannot be empty or contain commas.");
         }
         if (minutes < 1 || minutes > 300) {
             throw new InvalidInputException("Duration must be between 1 and 300 minutes.");
@@ -34,6 +35,8 @@ public abstract class Exercise {
 
     public abstract String getDetails();
 
+    public abstract String getSaveData();
+
     public double getCaloriesBurned(double weightKg) {
         return getMet() * weightKg * minutes / 60.0;
     }
@@ -51,5 +54,17 @@ public abstract class Exercise {
         String[] levels = {"low", "medium", "high"};
         return date + "  " + getType() + "  " + name + ", " + minutes + " min, " + levels[intensity - 1]
                 + " intensity, " + getDetails();
+    }
+
+
+    public static Exercise create(String type, String name, int minutes, int intensity, LocalDate date,
+                                  double distanceKm, int sets, int reps, double weightKg) {
+        if (type.equals("CARDIO")) {
+            return new CardioExercise(name, minutes, intensity, date, distanceKm);
+        }
+        if (type.equals("STRENGTH")) {
+            return new StrengthExercise(name, minutes, intensity, date, sets, reps, weightKg);
+        }
+        throw new InvalidInputException("Unknown exercise type: " + type);
     }
 }

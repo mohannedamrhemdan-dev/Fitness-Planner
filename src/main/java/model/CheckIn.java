@@ -7,7 +7,7 @@ import java.time.LocalDate;
 public class CheckIn {
 
     private LocalDate date;
-    private double sleephours;
+    private double sleepHours;
     private int soreness;
     private int energy;
 
@@ -19,13 +19,13 @@ public class CheckIn {
             throw new InvalidInputException("Soreness and energy must be between 1 and 5.");
         }
         this.date = date;
-        this.sleephours = sleephours;
+        this.sleepHours = sleephours;
         this.soreness = soreness;
         this.energy = energy;
     }
 
     public LocalDate getDate() { return date; }
-    public double getsleepHours() { return sleephours; }
+    public double getsleepHours() { return sleepHours; }
     public int getSoreness() { return soreness; }
     public int getEnergy() { return energy; }
 }

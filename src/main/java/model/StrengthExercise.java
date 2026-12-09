@@ -6,12 +6,12 @@ import java.time.LocalDate;
 
 public class StrengthExercise extends Exercise {
 
-    private int sets;
-    private int reps;
-    private double weightKg; // 0 = body weight
+    private final int sets;
+    private final int reps;
+    private final double weightKg; // 0 = body weight
 
     public StrengthExercise(String name, int minutes, int intensity, LocalDate date, int sets, int reps,
-                            double weightKg) throws InvalidInputException {
+                            double weightKg) {
         super(name, minutes, intensity, date);
         if (sets < 1 || sets > 50 || reps < 1 || reps > 100) {
             throw new InvalidInputException("Sets must be 1-50 and reps must be 1-100.");
@@ -27,7 +27,7 @@ public class StrengthExercise extends Exercise {
     public String getType() { return "STRENGTH"; }
 
     public double getMet() {
-        double[] met = {3.5, 5.0, 6.0};
+        double[] met = {3.5, 5.0, 6.0}; // low, medium, high
         return met[getIntensity() - 1];
     }
 
@@ -38,7 +38,5 @@ public class StrengthExercise extends Exercise {
 
     public String getDetails() { return sets + " x " + reps + " reps with " + weightKg + " kg"; }
 
-    public int getSets() { return sets; }
-    public int getReps() { return reps; }
-    public double getWeightKg() { return weightKg; }
+    public String getSaveData() { return "0," + sets + "," + reps + "," + weightKg; }
 }
