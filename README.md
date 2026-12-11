@@ -27,7 +27,7 @@ Run it from the project folder, so it can find the `data` folder.
 
 ## Documentation
 - `CLASS_GUIDE.md` — every class, its fields and methods, and how they work together
-- `docs/report/` — the project report (Word and PDF) with the use case diagram and the class diagram
+- `docs/report/` — the project report (Word document) with the use case diagram and the class diagram
 
 ## Packages
 | Package | Classes | Responsibility |
